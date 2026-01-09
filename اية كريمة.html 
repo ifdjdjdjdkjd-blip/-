@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مشغل القرآن الكريم - تشغيل كامل السور</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #1a5e63;
+            --secondary: #f8b500;
+            --dark: #0a2e36;
+            --light: #f5f5f5;
+            --text: #333;
+        }
+        
+        body {
+            background: linear-gradient(-45deg, #0a2e36, #1a5e63, #2a8c8c, #3bb8b8);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            color: var(--light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        @keyframes gradient {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            margin-top: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--secondary);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .player-container {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .selection-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .selection-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .selector {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        label {
+            font-size: 1.1rem;
+            color: var(--secondary);
+            font-weight: bold;
+        }
+        
+        select {
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        select:focus {
+            border-color: var(--secondary);
+        }
+        
+        select option {
+            background: #1a5e63;
+            color: white;
+        }
+        
+        .audio-player {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .player-info {
+            text-align: center;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        
+        .surah-name {
+            font-size: 1.8rem;
+            color: var(--secondary);
+            margin-bottom: 5px;
+        }
+        
+        .reciter-name {
+            font-size: 1.2rem;
+            color: #ccc;
+        }
+        
+        .progress-container {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: var(--secondary);
+            border-radius: 5px;
+            width: 0%;
+            transition: width 0.1s linear;
+            position: relative;
+        }
+        
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+        }
+        
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 10px;
+        }
+        
+        .control-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn:hover {
+            background: rgba(248, 181, 0, 0.3);
+            transform: scale(1.1);
+        }
+        
+        .play-btn {
+            background: var(--secondary);
+            color: var(--dark);
+            width: 60px;
+            height: 60px;
+        }
+        
+        .play-btn:hover {
+            background: #ffc93c;
+        }
+        
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .volume-slider {
+            flex: 1;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--secondary);
+            cursor: pointer;
+        }
+        
+        .reciters {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .reciter-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 10px;
+            padding: 10px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .reciter-btn:hover, .reciter-btn.active {
+            background: rgba(248, 181, 0, 0.3);
+        }
+        
+        .ayah-info {
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            font-size: 1.1rem;
+            color: #ddd;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: var(--secondary);
+        }
+        
+        .error {
+            text-align: center;
+            padding: 20px;
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                gap: 15px;
+            }
+            
+            .control-btn {
+                width: 45px;
+                height: 45px;
+            }
+            
+            .play-btn {
+                width: 55px;
+                height: 55px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">🕌</div>
+            <h1>مشغل القرآن الكريم</h1>
+            <p class="subtitle">استمع إلى القرآن الكريم بصوت أشهر القراء - تشغيل كامل السور</p>
+        </header>
+        
+        <div class="player-container">
+            <div class="selection-panel">
+                <div class="selector">
+                    <label for="reciter-select">اختر القارئ:</label>
+                    <select id="reciter-select">
+                        <option value="">-- اختر قارئًا --</option>
+                    </select>
+                </div>
+                
+                <div class="selector">
+                    <label for="surah-select">اختر السورة:</label>
+                    <select id="surah-select">
+                        <option value="">-- اختر سورة --</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="audio-player">
+                <div class="player-info">
+                    <div class="surah-name" id="current-surah">--</div>
+                    <div class="reciter-name" id="current-reciter">--</div>
+                </div>
+                
+                <div class="ayah-info" id="ayah-text">
+                    اختر سورة وقارئًا للبدء في الاستماع
+                </div>
+                
+                <div class="progress-container" id="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                
+                <div class="time-display">
+                    <span id="current-time">0:00</span>
+                    <span id="duration">0:00</span>
+                </div>
+                
+                <div class="controls">
+                    <button class="control-btn" id="prev-btn">
+                        <i class="fas fa-step-backward"></i>
+                    </button>
+                    <button class="control-btn play-btn" id="play-btn">
+                        <i class="fas fa-play" id="play-icon"></i>
+                    </button>
+                    <button class="control-btn" id="next-btn">
+                        <i class="fas fa-step-forward"></i>
+                    </button>
+                    <button class="control-btn" id="repeat-btn" title="تكرار">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                </div>
+                
+                <div class="volume-control">
+                    <span><i class="fas fa-volume-up"></i></span>
+                    <input type="range" min="0" max="100" value="50" class="volume-slider" id="volume-slider">
+                </div>
+            </div>
+            
+            <div class="reciters-section">
+                <h3>أشهر القراء:</h3>
+                <div class="reciters" id="reciters-list">
+                    <!-- سيتم تعبئة هذا القسم بالقراء عبر JavaScript -->
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>تم التطوير باستخدام Quran.com API - تشغيل كامل السور</p>
+        </footer>
+    </div>
+    
+    <script>
+        // عناصر DOM
+        const reciterSelect = document.getElementById('reciter-select');
+        const surahSelect = document.getElementById('surah-select');
+        const playBtn = document.getElementById('play-btn');
+        const playIcon = document.getElementById('play-icon');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const repeatBtn = document.getElementById('repeat-btn');
+        const currentSurahElement = document.getElementById('current-surah');
+        const currentReciterElement = document.getElementById('current-reciter');
+        const ayahTextElement = document.getElementById('ayah-text');
+        const progressBar = document.getElementById('progress-bar');
+        const progressContainer = document.getElementById('progress-container');
+        const currentTimeElement = document.getElementById('current-time');
+        const durationElement = document.getElementById('duration');
+        const volumeSlider = document.getElementById('volume-slider');
+        const recitersList = document.getElementById('reciters-list');
+        
+        // متغيرات التطبيق
+        let audio = new Audio();
+        let isPlaying = false;
+        let currentSurahIndex = 0;
+        let currentAyahIndex = 0;
+        let surahs = [];
+        let reciters = [];
+        let currentReciterId = 'ar.alafasy'; // القارئ الافتراضي (مشاري العفاسي)
+        let currentSurahAyahs = [];
+        let isRepeating = false;
+        
+        // تهيئة التطبيق
+        function initApp() {
+            loadReciters();
+            loadSurahs();
+            setupEventListeners();
+        }
+        
+        // تحميل قائمة القراء
+        async function loadReciters() {
+            try {
+                // بيانات القراء (نظرًا لأن API Quran.com لا يوفر قائمة القراء مباشرة)
+                reciters = [
+                    { id: 'ar.alafasy', name: "مشاري العفاسي" },
+                    { id: 'ar.abdulsamad', name: "عبد الباسط عبد الصمد" },
+                    { id: 'ar.abdurrahmaansudais', name: "عبد الرحمن السديس" },
+                    { id: 'ar.shaatree', name: "أبو بكر الشاطري" },
+                    { id: 'ar.husary', name: "محمود خليل الحصري" },
+                    { id: 'ar.minshawi', name: "محمد صديق المنشاوي" }
+                ];
+                
+                // عرض القراء في الواجهة
+                recitersList.innerHTML = '';
+                reciters.forEach(reciter => {
+                    const reciterBtn = document.createElement('button');
+                    reciterBtn.className = 'reciter-btn';
+                    reciterBtn.textContent = reciter.name;
+                    reciterBtn.dataset.id = reciter.id;
+                    
+                    if (reciter.id === currentReciterId) {
+                        reciterBtn.classList.add('active');
+                    }
+                    
+                    reciterBtn.addEventListener('click', () => {
+                        document.querySelectorAll('.reciter-btn').forEach(btn => {
+                            btn.classList.remove('active');
+                        });
+                        reciterBtn.classList.add('active');
+                        currentReciterId = reciter.id;
+                        reciterSelect.value = reciter.id;
+                        if (surahSelect.value !== '') {
+                            loadSurah(currentSurahIndex);
+                        }
+                    });
+                    
+                    recitersList.appendChild(reciterBtn);
+                });
+                
+                // تعبئة قائمة القراء المنسدلة
+                reciterSelect.innerHTML = '<option value="">-- اختر قارئًا --</option>';
+                reciters.forEach(reciter => {
+                    const option = document.createElement('option');
+                    option.value = reciter.id;
+                    option.textContent = reciter.name;
+                    reciterSelect.appendChild(option);
+                });
+                
+                reciterSelect.value = currentReciterId;
+            } catch (error) {
+                console.error('خطأ في تحميل القراء:', error);
+                showError('حدث خطأ في تحميل قائمة القراء');
+            }
+        }
+        
+        // تحميل قائمة السور
+        async function loadSurahs() {
+            try {
+                const response = await fetch('https://api.alquran.cloud/v1/surah');
+                const data = await response.json();
+                
+                if (data.code === 200) {
+                    surahs = data.data;
+                    
+                    // تعبئة قائمة السور
+                    surahSelect.innerHTML = '<option value="">-- اختر سورة --</option>';
+                    surahs.forEach((surah, index) => {
+                        const option = document.createElement('option');
+                        option.value = index;
+                        option.textContent = `${surah.number}. ${surah.englishName} (${surah.name})`;
+                        surahSelect.appendChild(option);
+                    });
+                } else {
+                    throw new Error('فشل في تحميل السور');
+                }
+            } catch (error) {
+                console.error('خطأ في تحميل السور:', error);
+                showError('حدث خطأ في تحميل قائمة السور');
+            }
+        }
+        
+        // إعداد مستمعي الأحداث
+        function setupEventListeners() {
+            // حدث تغيير القارئ
+            reciterSelect.addEventListener('change', () => {
+                if (reciterSelect.value !== '') {
+                    currentReciterId = reciterSelect.value;
+                    document.querySelectorAll('.reciter-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                        if (btn.dataset.id === currentReciterId) {
+                            btn.classList.add('active');
+                        }
+                    });
+                    if (surahSelect.value !== '') {
+                        loadSurah(currentSurahIndex);
+                    }
+                }
+            });
+            
+            // حدث تغيير السورة
+            surahSelect.addEventListener('change', () => {
+                if (surahSelect.value !== '') {
+                    currentSurahIndex = parseInt(surahSelect.value);
+                    loadSurah(currentSurahIndex);
+                }
+            });
+            
+            // أحداث التحكم بالمشغل
+            playBtn.addEventListener('click', togglePlay);
+            prevBtn.addEventListener('click', prevAyah);
+            nextBtn.addEventListener('click', nextAyah);
+            repeatBtn.addEventListener('click', toggleRepeat);
+            
+            // أحداث شريط التقدم
+            progressContainer.addEventListener('click', setProgress);
+            
+            // أحداث الصوت
+            volumeSlider.addEventListener('input', setVolume);
+            
+            // أحداث الصوت
+            audio.addEventListener('loadedmetadata', () => {
+                durationElement.textContent = formatTime(audio.duration);
+            });
+            
+            audio.addEventListener('timeupdate', updateProgress);
+            audio.addEventListener('ended', nextAyah);
+        }
+        
+        // تحميل السورة الحالية
+        async function loadSurah(index) {
+            try {
+                const surah = surahs[index];
+                currentSurahElement.textContent = `${surah.englishName} (${surah.name})`;
+                currentReciterElement.textContent = reciters.find(r => r.id === currentReciterId)?.name || currentReciterId;
+                
+                // جلب بيانات السورة كاملة مع الآيات
+                const response = await fetch(`https://api.alquran.cloud/v1/surah/${surah.number}/${currentReciterId}`);
+                const data = await response.json();
+                
+                if (data.code === 200) {
+                    currentSurahAyahs = data.data.ayahs;
+                    currentAyahIndex = 0;
+                    
+                    if (currentSurahAyahs && currentSurahAyahs.length > 0) {
+                        loadAyah(currentAyahIndex);
+                    } else {
+                        throw new Error('لا توجد آيات متاحة لهذه السورة');
+                    }
+                    
+                    // إعادة تعيين المشغل
+                    progressBar.style.width = '0%';
+                    currentTimeElement.textContent = '0:00';
+                    playIcon.className = 'fas fa-play';
+                    isPlaying = false;
+                } else {
+                    throw new Error('فشل في تحميل السورة');
+                }
+            } catch (error) {
+                console.error('خطأ في تحميل السورة:', error);
+                showError('حدث خطأ في تحميل السورة');
+            }
+        }
+        
+        // تحميل آية محددة
+        function loadAyah(index) {
+            if (currentSurahAyahs && currentSurahAyahs.length > index) {
+                const ayah = currentSurahAyahs[index];
+                audio.src = ayah.audio;
+                ayahTextElement.textContent = `آية ${ayah.numberInSurah}: ${ayah.text}`;
+                
+                // إعادة تعيين المشغل
+                progressBar.style.width = '0%';
+                currentTimeElement.textContent = '0:00';
+                
+                if (isPlaying) {
+                    setTimeout(() => audio.play(), 500);
+                }
+            }
+        }
+        
+        // تبديل التشغيل/الإيقاف
+        function togglePlay() {
+            if (isPlaying) {
+                pauseSurah();
+            } else {
+                playSurah();
+            }
+        }
+        
+        // تشغيل السورة
+        function playSurah() {
+            if (!audio.src) {
+                if (surahSelect.value !== '') {
+                    loadSurah(currentSurahIndex);
+                } else {
+                    alert('يرجى اختيار سورة أولاً');
+                    return;
+                }
+            }
+            
+            audio.play();
+            playIcon.className = 'fas fa-pause';
+            isPlaying = true;
+        }
+        
+        // إيقاف السورة
+        function pauseSurah() {
+            audio.pause();
+            playIcon.className = 'fas fa-play';
+            isPlaying = false;
+        }
+        
+        // الآية السابقة
+        function prevAyah() {
+            if (currentAyahIndex > 0) {
+                currentAyahIndex--;
+                loadAyah(currentAyahIndex);
+            } else {
+                // إذا كنا في أول آية، ننتقل إلى السورة السابقة
+                prevSurah();
+            }
+        }
+        
+        // الآية التالية
+        function nextAyah() {
+            if (currentAyahIndex < currentSurahAyahs.length - 1) {
+                currentAyahIndex++;
+                loadAyah(currentAyahIndex);
+            } else if (isRepeating) {
+                // إذا كان التكرار مفعل، نعيد من أول آية
+                currentAyahIndex = 0;
+                loadAyah(currentAyahIndex);
+            } else {
+                // إذا كنا في آخر آية، ننتقل إلى السورة التالية
+                nextSurah();
+            }
+        }
+        
+        // السورة السابقة
+        function prevSurah() {
+            currentSurahIndex = (currentSurahIndex - 1 + surahs.length) % surahs.length;
+            surahSelect.value = currentSurahIndex;
+            loadSurah(currentSurahIndex);
+        }
+        
+        // السورة التالية
+        function nextSurah() {
+            currentSurahIndex = (currentSurahIndex + 1) % surahs.length;
+            surahSelect.value = currentSurahIndex;
+            loadSurah(currentSurahIndex);
+        }
+        
+        // تبديل وضع التكرار
+        function toggleRepeat() {
+            isRepeating = !isRepeating;
+            repeatBtn.style.background = isRepeating ? 'rgba(248, 181, 0, 0.5)' : 'rgba(255, 255, 255, 0.1)';
+        }
+        
+        // تحديث شريط التقدم
+        function updateProgress() {
+            const { currentTime, duration } = audio;
+            const progressPercent = (currentTime / duration) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+            currentTimeElement.textContent = formatTime(currentTime);
+        }
+        
+        // تعيين موضع التشغيل
+        function setProgress(e) {
+            const width = this.clientWidth;
+            const clickX = e.offsetX;
+            const duration = audio.duration;
+            
+            audio.currentTime = (clickX / width) * duration;
+        }
+        
+        // تعيين مستوى الصوت
+        function setVolume() {
+            audio.volume = volumeSlider.value / 100;
+        }
+        
+        // تنسيق الوقت
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return '0:00';
+            
+            const minutes = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+        
+        // عرض رسالة خطأ
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error';
+            errorDiv.textContent = message;
+            
+            const existingError = document.querySelector('.error');
+            if (existingError) {
+                existingError.remove();
+            }
+            
+            document.querySelector('.player-container').appendChild(errorDiv);
+            
+            setTimeout(() => {
+                errorDiv.remove();
+            }, 5000);
+        }
+        
+        // بدء التطبيق
+        initApp();
+    </script>
+</body>
+</html>
